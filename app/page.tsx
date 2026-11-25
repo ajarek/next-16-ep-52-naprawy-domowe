@@ -1,5 +1,6 @@
 import Link from "next/link"
 import ContactForm from "./contact-form"
+import Image from "next/image"
 
 const services = [
   {
@@ -173,91 +174,7 @@ export default function Home() {
           <div className='art-label'>
             <span className='live-dot' /> DZISIAJ W KOŁOBRZEGU <b>✳</b>
           </div>
-          <svg
-            viewBox='0 0 590 560'
-            className='house-art'
-            fill='none'
-            aria-hidden='true'
-          >
-            <path
-              d='M48 457c85-23 153 21 246-2 102-25 163 12 254-13'
-              stroke='#A8B6AA'
-              strokeWidth='2'
-              strokeLinecap='round'
-              strokeDasharray='2 9'
-            />
-            <path d='M103 250 291 96l190 154v202H103V250Z' fill='#E9E1D4' />
-            <path
-              d='M71 258 291 76l223 182-21 25L291 111 91 284l-20-26Z'
-              fill='#324C43'
-            />
-            <path d='M164 451V300h111v151' fill='#B86E4C' />
-            <path d='M182 451V316h75v135' stroke='#F2D8BF' strokeWidth='3' />
-            <path d='M320 281h103v102H320z' fill='#AAC6C2' />
-            <path
-              d='M370 281v102m-50-51h103'
-              stroke='#F7F5EF'
-              strokeWidth='7'
-            />
-            <path
-              d='M123 455h370'
-              stroke='#324C43'
-              strokeWidth='4'
-              strokeLinecap='round'
-            />
-            <path d='M109 325h35v72h-35z' fill='#D9C6A9' />
-            <circle cx='276' cy='377' r='3' fill='#F2D8BF' />
-            <path d='m376 174 22-32 22 32' fill='#D7956D' />
-            <circle cx='398' cy='195' r='18' fill='#DDA783' />
-            <path
-              d='M370 195c2-23 46-27 56-1l-9-6-8-9-11 10-21 6Z'
-              fill='#324C43'
-            />
-            <path
-              d='M374 219c-20 2-34 19-36 44l-8 89 69 17 20-100c5-25-17-49-45-50Z'
-              fill='#526F61'
-            />
-            <path
-              d='m356 260-34 69 28 10 35-55m33-8 34 42-18 18-39-30'
-              stroke='#324C43'
-              strokeWidth='13'
-              strokeLinecap='round'
-              strokeLinejoin='round'
-            />
-            <path
-              d='m351 346-15 77m65-57 7 66'
-              stroke='#38483E'
-              strokeWidth='17'
-              strokeLinecap='round'
-            />
-            <path
-              d='m327 428 24 1 3 15-35 1c-9 0-10-8-4-12l12-5Zm77 3 21 1 13 15-35 1c-9 0-11-8-5-12l6-5Z'
-              fill='#B86E4C'
-            />
-            <path
-              d='M325 314h32'
-              stroke='#E9A978'
-              strokeWidth='6'
-              strokeLinecap='round'
-            />
-            <circle cx='356' cy='314' r='12' fill='#E9A978' />
-            <path
-              d='m353 310 7 8m0-8-7 8'
-              stroke='#F7F5EF'
-              strokeWidth='2'
-              strokeLinecap='round'
-            />
-            <path
-              d='M77 440c-6-29 2-44 19-45 12 0 17 20 8 45m372 0c2-22 12-34 26-32 12 2 13 17 3 32'
-              stroke='#79907A'
-              strokeWidth='4'
-              strokeLinecap='round'
-            />
-            <path
-              d='M77 419c-16-12-17-27-7-31 11-3 20 15 19 27 1-19 12-30 21-25 9 6 2 20-11 31m374-6c-15-14-11-27-2-28 10-1 15 13 11 24 8-15 20-19 26-12s-3 18-17 25'
-              fill='#9EAF96'
-            />
-          </svg>
+          <Image src="/images/hero-foto.png" alt="Hero image" width={590} height={560} />
           <div className='art-note'>
             <span className='note-spark'>✳</span>
             <span>
