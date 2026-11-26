@@ -4,18 +4,39 @@ import "./globals.css";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
 });
 
+const appUrl =
+  process.env.NEXT_PUBLIC_APP_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+    : undefined) ||
+  (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : undefined) ||
+  "http://localhost:3000";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(appUrl),
   title: "Punkt Napraw — Drobne naprawy w Kołobrzegu",
   description:
     "Hydraulika, elektryka, montaż i drobne naprawy domowe w Kołobrzegu. Lokalni fachowcy, jasna wycena i spokojna głowa.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    type: "website",
+    locale: "pl_PL",
+    url: "/",
+    siteName: "Punkt Napraw",
+    title: "Punkt Napraw — Drobne naprawy w Kołobrzegu",
+    description:
+      "Hydraulika, elektryka, montaż i drobne naprawy domowe w Kołobrzegu. Lokalni fachowcy, jasna wycena i spokojna głowa.",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -2,8 +2,7 @@ import type { MetadataRoute } from "next";
 
 /**
  * Konfiguracja pliku robots.txt dla wyszukiwarek (Next.js App Router).
- * Zezwala na indeksowanie publicznych stron (landing page, cennik),
- * natomiast chroni prywatne trasy użytkowników i panel administratora.
+ * Zezwala na indeksowanie publicznej strony głównej i blokuje wewnętrzne endpointy API.
  */
 export default function robots(): MetadataRoute.Robots {
   const baseUrl =
@@ -17,14 +16,8 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/products", "/technology", "/about-us", "/location"],
-      disallow: [
-        "/admin",
-        "/api/",
-        "/checkout",
-        "/logowanie",
-        "/rejestracja",
-      ],
+      allow: ["/"],
+      disallow: ["/api/"],
     },
     sitemap: `${baseUrl}/sitemap.xml`,
   };

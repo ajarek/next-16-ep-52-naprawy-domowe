@@ -1,0 +1,64 @@
+"use client";
+
+import { useEffect, useId, useState } from "react";
+import Link from "next/link";
+import { Menu, X } from "lucide-react";
+
+const navItems = [
+  { href: "#uslugi", label: "Usługi" },
+  { href: "#jak-dzialamy", label: "Jak działamy" },
+  { href: "#opinie", label: "Opinie" },
+  { href: "#kontakt", label: "Kontakt" },
+];
+
+/**
+ * Kompaktowe menu mobilne dostępne z klawiatury, zamykane klawiszem Escape oraz po wyborze linku.
+ */
+export default function MobileNav() {
+  const [isOpen, setIsOpen] = useState(false);
+  const panelId = useId();
+
+  useEffect(() => {
+    if (!isOpen) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [isOpen]);
+
+  return (
+    <>
+      <button
+        type="button"
+        className="mobile-nav-toggle"
+        aria-expanded={isOpen}
+        aria-controls={panelId}
+        aria-label={isOpen ? "Zamknij menu nawigacji" : "Otwórz menu nawigacji"}
+        onClick={() => setIsOpen((prev) => !prev)}
+      >
+        {isOpen ? <X size={20} aria-hidden="true" /> : <Menu size={20} aria-hidden="true" />}
+      </button>
+
+      {isOpen && (
+        <div id={panelId} className="mobile-nav-panel">
+          <div className="container mobile-nav-links">
+            {navItems.map((item) => (
+              <Link
+                key={item.href}
+                href={item.href}
+                onClick={() => setIsOpen(false)}
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
