@@ -3,17 +3,20 @@
 import {
   MAX_PHOTO_SIZE_BYTES,
   PREFERRED_TIME_OPTIONS,
+  REPAIR_CATEGORY_OPTIONS,
   type PreferredTime,
+  type RepairCategory,
 } from "@/lib/contact";
 
 export type ContactFormState = {
-  status: "idle" | "success" | "error";
+  status: "idle" | "validated" | "error";
   message: string;
   fieldErrors?: {
     name?: string;
     phone?: string;
     email?: string;
     address?: string;
+    category?: string;
     preferredTime?: string;
     photo?: string;
     issue?: string;
@@ -23,6 +26,7 @@ export type ContactFormState = {
     phone: string;
     email: string;
     address: string;
+    category: RepairCategory;
     preferredTime: PreferredTime;
     issue: string;
   };
@@ -32,6 +36,10 @@ const VALID_PREFERRED_TIMES = new Set<string>(
   PREFERRED_TIME_OPTIONS.map((option) => option.value),
 );
 
+const VALID_CATEGORIES = new Set<string>(
+  REPAIR_CATEGORY_OPTIONS.map((option) => option.value),
+);
+
 /**
  * Sprawdza sygnaturę pliku (magic bytes), aby nie polegać wyłącznie na nazwie lub deklarowanym typie MIME.
  */
@@ -39,11 +47,9 @@ async function isSupportedImageFile(file: File): Promise<boolean> {
   const bytes = new Uint8Array(await file.slice(0, 12).arrayBuffer());
   if (bytes.length < 4) return false;
 
-  // JPEG: FF D8 FF
   const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
   if (isJpeg) return true;
 
-  // PNG: 89 50 4E 47 0D 0A 1A 0A
   const isPng =
     bytes.length >= 8 &&
     bytes[0] === 0x89 &&
@@ -56,7 +62,6 @@ async function isSupportedImageFile(file: File): Promise<boolean> {
     bytes[7] === 0x0a;
   if (isPng) return true;
 
-  // WebP: RIFF....WEBP
   const isWebp =
     bytes.length >= 12 &&
     bytes[0] === 0x52 &&
@@ -71,16 +76,16 @@ async function isSupportedImageFile(file: File): Promise<boolean> {
 }
 
 /**
- * Waliduje dane formularza kontaktowego po stronie serwera.
+ * Waliduje dane formularza kontaktowego po stronie serwera przed zapisem do Firestore.
  */
-export async function submitContactForm(
-  _prevState: ContactFormState,
+export async function validateContactForm(
   formData: FormData,
 ): Promise<ContactFormState> {
   const name = String(formData.get("name") ?? "").trim();
   const phone = String(formData.get("phone") ?? "").trim();
   const email = String(formData.get("email") ?? "").trim();
   const address = String(formData.get("address") ?? "").trim();
+  const rawCategory = String(formData.get("category") ?? "naprawy").trim();
   const rawPreferredTime = String(formData.get("preferredTime") ?? "dowolna").trim();
   const issue = String(formData.get("issue") ?? "").trim();
   const photoEntry = formData.get("photo");
@@ -113,6 +118,14 @@ export async function submitContactForm(
     }
   }
 
+  const category: RepairCategory = VALID_CATEGORIES.has(rawCategory)
+    ? (rawCategory as RepairCategory)
+    : "naprawy";
+
+  if (!VALID_CATEGORIES.has(rawCategory)) {
+    fieldErrors.category = "Wybierz kategorię z listy.";
+  }
+
   const preferredTime: PreferredTime = VALID_PREFERRED_TIMES.has(rawPreferredTime)
     ? (rawPreferredTime as PreferredTime)
     : "dowolna";
@@ -125,7 +138,8 @@ export async function submitContactForm(
     if (photoEntry.size > MAX_PHOTO_SIZE_BYTES) {
       fieldErrors.photo = "Zdjęcie może mieć maksymalnie 5 MB.";
     } else if (!(await isSupportedImageFile(photoEntry))) {
-      fieldErrors.photo = "Dozwolone są wyłącznie zdjęcia w formacie JPG, PNG lub WebP.";
+      fieldErrors.photo =
+        "Dozwolone są wyłącznie zdjęcia w formacie JPG, PNG lub WebP.";
     }
   }
 
@@ -140,22 +154,13 @@ export async function submitContactForm(
       status: "error",
       message: "Popraw zaznaczone pola i spróbuj ponownie.",
       fieldErrors,
-      values: { name, phone, email, address, preferredTime, issue },
+      values: { name, phone, email, address, category, preferredTime, issue },
     };
   }
 
-  // Formularz nie ma jeszcze skonfigurowanego kanału wysyłki (np. e-mail / CRM).
   return {
-    status: "success",
-    message:
-      "Dane są poprawne, jednak formularz wymaga podłączenia odbiorcy zgłoszeń. Wiadomość nie została wysłana.",
-    values: {
-      name: "",
-      phone: "",
-      email: "",
-      address: "",
-      preferredTime: "dowolna",
-      issue: "",
-    },
+    status: "validated",
+    message: "",
+    values: { name, phone, email, address, category, preferredTime, issue },
   };
 }

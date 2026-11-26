@@ -1,5 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
+import { BrandMark } from "@/components/brand-mark";
+import NavAuth from "@/components/nav-auth";
+import ReviewsSection from "@/components/reviews-section";
 import ContactForm from "./contact-form";
 import MobileNav from "./mobile-nav";
 
@@ -52,47 +55,6 @@ const steps = [
   },
 ];
 
-const reviews = [
-  {
-    quote:
-      "Wreszcie ktoś, kto odbiera telefon i przyjeżdża wtedy, kiedy mówi. Kran wymieniony w pół godziny.",
-    name: "Marta K.",
-    place: "Kołobrzeg, Podczele",
-  },
-  {
-    quote:
-      "Naprawa domofonu i dwie lampy. Szybko, czysto i bez niespodzianek przy płatności.",
-    name: "Tomasz R.",
-    place: "Kołobrzeg, centrum",
-  },
-  {
-    quote:
-      "Przyjechali jeszcze tego samego dnia. Sprawnie ogarnięta spłuczka w mieszkaniu na wynajem.",
-    name: "Anna i Piotr",
-    place: "Kołobrzeg, port",
-  },
-];
-
-function Mark({ className = "" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      viewBox="0 0 40 40"
-      fill="none"
-      aria-hidden="true"
-    >
-      <rect width="40" height="40" rx="13" fill="currentColor" />
-      <path
-        d="M10 23c3.2-5.3 6.3 5.3 10 0s6.8-5.3 10 0M10 17c3.2-5.3 6.3 5.3 10 0s6.8-5.3 10 0"
-        stroke="#F7F5EF"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-      />
-      <circle cx="20" cy="30" r="1.5" fill="#E9A978" />
-    </svg>
-  );
-}
-
 export default function Home() {
   return (
     <main>
@@ -110,7 +72,7 @@ export default function Home() {
             className="brand"
             aria-label="Punkt Napraw — strona główna"
           >
-            <Mark />
+            <BrandMark />
             <span>
               PUNKT<span className="brand-light">NAPRAW</span>
               <small>DOMOWI FACHOWCY · KOŁOBRZEG</small>
@@ -123,6 +85,7 @@ export default function Home() {
             <Link href="#kontakt">Kontakt</Link>
           </div>
           <div className="nav-actions">
+            <NavAuth />
             <Link href="#kontakt" className="nav-cta">
               Zgłoś usterkę <span aria-hidden="true">↗</span>
             </Link>
@@ -296,58 +259,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section id="opinie" className="reviews section-pad">
-        <div className="container">
-          <div className="section-heading">
-            <div>
-              <div className="eyebrow">
-                <span className="eyebrow-line" aria-hidden="true" /> SĄSIEDZI
-                MÓWIĄ
-              </div>
-              <h2>
-                Dobra robota
-                <br />
-                <em>niesie się dalej.</em>
-              </h2>
-            </div>
-            <div className="review-aside">
-              <div className="stars" aria-label="Ocena 5 na 5 gwiazdek">
-                ★★★★★
-              </div>
-              <span>Opinie naszych klientów</span>
-              <small>Kołobrzeg i okolice</small>
-            </div>
-          </div>
-          <div className="review-grid">
-            {reviews.map((review, index) => (
-              <article className="review-card" key={review.name}>
-                <div className="review-top">
-                  <div className="stars" aria-hidden="true">
-                    ★★★★★
-                  </div>
-                  <span>0{index + 1}</span>
-                </div>
-                <blockquote>„{review.quote}”</blockquote>
-                <div className="review-person">
-                  <span className="review-avatar" aria-hidden="true">
-                    {review.name[0]}
-                  </span>
-                  <span>
-                    <b>{review.name}</b>
-                    <small>{review.place}</small>
-                  </span>
-                  <span className="review-check" aria-hidden="true">
-                    ✓
-                  </span>
-                </div>
-              </article>
-            ))}
-          </div>
-          <p className="price-note">
-            Przykładowe opinie — zastąp je opiniami klientów przed publikacją.
-          </p>
-        </div>
-      </section>
+      <ReviewsSection />
 
       <section id="kontakt" className="contact section-pad">
         <div className="container contact-grid">
@@ -426,7 +338,7 @@ export default function Home() {
       <footer className="footer">
         <div className="container footer-main">
           <Link href="#start" className="brand footer-brand">
-            <Mark />
+            <BrandMark />
             <span>
               PUNKT<span className="brand-light">NAPRAW</span>
               <small>DOMOWI FACHOWCY · KOŁOBRZEG</small>

@@ -2,7 +2,8 @@
 
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
+import { Menu, User, X } from "lucide-react";
+import { useAuth } from "@/components/auth/auth-provider";
 
 const navItems = [
   { href: "#uslugi", label: "Usługi" },
@@ -15,6 +16,7 @@ const navItems = [
  * Kompaktowe menu mobilne dostępne z klawiatury, zamykane klawiszem Escape oraz po wyborze linku.
  */
 export default function MobileNav() {
+  const { user } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
 
@@ -56,6 +58,14 @@ export default function MobileNav() {
                 {item.label}
               </Link>
             ))}
+            <Link
+              href={user ? "/panel" : "/logowanie"}
+              className="mobile-nav-auth"
+              onClick={() => setIsOpen(false)}
+            >
+              <User size={16} aria-hidden="true" />
+              {user ? "Moje konto i zgłoszenia" : "Zaloguj się / Rejestracja"}
+            </Link>
           </div>
         </div>
       )}
