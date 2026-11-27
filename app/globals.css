@@ -2086,3 +2086,17 @@ h1 span {
     grid-template-columns: 1fr;
   }
 }
+
+.request-photo-wrap {
+  margin-top: 12px;
+}
+.request-photo-thumb {
+  display: block;
+  max-width: 240px;
+  max-height: 160px;
+  width: auto;
+  height: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  object-fit: cover;
+}

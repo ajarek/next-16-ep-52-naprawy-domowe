@@ -37,6 +37,11 @@ service cloud.firestore {
         && request.resource.data.issue.size() <= 1500
         && request.resource.data.preferredTime in ['dowolna', 'rano', 'popoludnie', 'wieczor']
         && (
+          !('photoUrl' in request.resource.data)
+          || request.resource.data.photoUrl == null
+          || (request.resource.data.photoUrl is string && request.resource.data.photoUrl.size() <= 450000)
+        )
+        && (
           request.resource.data.userId == null
           || (isSignedIn() && request.resource.data.userId == request.auth.uid)
         );

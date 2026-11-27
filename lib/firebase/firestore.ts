@@ -14,13 +14,12 @@ import {
   where,
   type Unsubscribe,
 } from "firebase/firestore";
-import { getDownloadURL, ref, uploadBytes } from "firebase/storage";
 import type {
   PreferredTime,
   RepairCategory,
   RepairStatus,
 } from "@/lib/contact";
-import { db, storage } from "./config";
+import { db } from "./config";
 
 export interface UserProfile {
   uid: string;
@@ -149,7 +148,53 @@ export async function updateUserProfile(
 }
 
 /**
- * Zapisuje zgłoszenie w kolekcji `repairRequests` i opcjonalnie wysyła zdjęcie do Firebase Storage.
+ * Skaluje i kompresuje zdjęcie usterki po stronie klienta do lekkiego data URL,
+ * aby zapisać je bezpośrednio w Firestore bez zewnętrznego bucketa Storage i błędów CORS.
+ */
+async function compressImageToDataUrl(file: File): Promise<string | null> {
+  if (typeof window === "undefined") return null;
+
+  const objectUrl = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error("Nie udało się wczytać obrazu."));
+      el.src = objectUrl;
+    });
+
+    const maxSide = 960;
+    const scale = Math.min(1, maxSide / Math.max(img.width, img.height));
+    const targetWidth = Math.max(1, Math.round(img.width * scale));
+    const targetHeight = Math.max(1, Math.round(img.height * scale));
+
+    const canvas = document.createElement("canvas");
+    canvas.width = targetWidth;
+    canvas.height = targetHeight;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return null;
+    ctx.drawImage(img, 0, 0, targetWidth, targetHeight);
+
+    let dataUrl = canvas.toDataURL("image/webp", 0.78);
+    if (!dataUrl.startsWith("data:image/webp")) {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.78);
+    }
+
+    if (dataUrl.length > 420_000) {
+      dataUrl = canvas.toDataURL("image/jpeg", 0.55);
+    }
+
+    return dataUrl.length <= 420_000 ? dataUrl : null;
+  } catch {
+    return null;
+  } finally {
+    URL.revokeObjectURL(objectUrl);
+  }
+}
+
+/**
+ * Zapisuje zgłoszenie w kolekcji `repairRequests` wraz ze skompresowanym zdjęciem usterki.
  */
 export async function createRepairRequest(
   input: CreateRepairRequestInput,
@@ -158,23 +203,8 @@ export async function createRepairRequest(
   let photoUploaded = false;
 
   if (input.photoFile && input.photoFile.size > 0) {
-    try {
-      const safeName = input.photoFile.name.replace(/[^a-zA-Z0-9._-]/g, "_");
-      const folder = input.userId ?? "guests";
-      const storageRef = ref(
-        storage,
-        `repair-photos/${folder}/${Date.now()}-${safeName}`,
-      );
-      await uploadBytes(storageRef, input.photoFile, {
-        contentType: input.photoFile.type || "image/jpeg",
-      });
-      photoUrl = await getDownloadURL(storageRef);
-      photoUploaded = true;
-    } catch {
-      // Jeśli Storage nie jest włączony w planie projektu, nie blokujemy zgłoszenia.
-      photoUrl = null;
-      photoUploaded = false;
-    }
+    photoUrl = await compressImageToDataUrl(input.photoFile);
+    photoUploaded = Boolean(photoUrl);
   }
 
   const docRef = await addDoc(collection(db, "repairRequests"), {

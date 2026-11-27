@@ -438,14 +438,14 @@ export default function ClientDashboard() {
                     </div>
 
                     {item.photoUrl && (
-                      <a
-                        href={item.photoUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="request-photo-link"
-                      >
-                        Zobacz załączone zdjęcie ↗
-                      </a>
+                      <div className="request-photo-wrap">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={item.photoUrl}
+                          alt={`Zdjęcie usterki do zgłoszenia ${item.id.slice(0, 6)}`}
+                          className="request-photo-thumb"
+                        />
+                      </div>
                     )}
 
                     {item.status !== "anulowane" && (
