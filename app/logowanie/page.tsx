@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ArrowLeft, CheckCircle2 } from "lucide-react";
 import AuthCard from "@/components/auth/auth-card";
 import { BrandMark } from "@/components/brand-mark";
+import ThemeSwitch from "@/components/theme/theme-switch";
 
 export const metadata: Metadata = {
   title: "Logowanie — Punkt Napraw Kołobrzeg",
@@ -24,10 +25,17 @@ export default function LoginPage() {
               <small>DOMOWI FACHOWCY · KOŁOBRZEG</small>
             </span>
           </Link>
-          <Link href="/" className="text-link auth-back-link">
-            <ArrowLeft size={16} aria-hidden="true" />
-            Wróć na stronę główną
-          </Link>
+          <div className="nav-actions">
+            <ThemeSwitch />
+            <Link
+              href="/"
+              className="text-link auth-back-link"
+              aria-label="Wróć na stronę główną"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span className="auth-back-label">Wróć na stronę główną</span>
+            </Link>
+          </div>
         </nav>
       </header>
 

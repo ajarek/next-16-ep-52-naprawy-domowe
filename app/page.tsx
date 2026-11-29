@@ -3,6 +3,7 @@ import Image from "next/image";
 import { BrandMark } from "@/components/brand-mark";
 import NavAuth from "@/components/nav-auth";
 import ReviewsSection from "@/components/reviews-section";
+import ThemeSwitch from "@/components/theme/theme-switch";
 import ContactForm from "./contact-form";
 import MobileNav from "./mobile-nav";
 
@@ -85,6 +86,7 @@ export default function Home() {
             <Link href="#kontakt">Kontakt</Link>
           </div>
           <div className="nav-actions">
+            <ThemeSwitch className="theme-switch-desktop" />
             <NavAuth />
             <Link href="#kontakt" className="nav-cta">
               Zgłoś usterkę <span aria-hidden="true">↗</span>

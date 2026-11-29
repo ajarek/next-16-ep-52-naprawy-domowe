@@ -4,6 +4,7 @@ import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { Menu, User, X } from "lucide-react";
 import { useAuth } from "@/components/auth/auth-provider";
+import ThemeSwitch from "@/components/theme/theme-switch";
 
 const navItems = [
   { href: "#uslugi", label: "Usługi" },
@@ -66,6 +67,10 @@ export default function MobileNav() {
               <User size={16} aria-hidden="true" />
               {user ? "Moje konto i zgłoszenia" : "Zaloguj się / Rejestracja"}
             </Link>
+            <div className="mobile-nav-theme">
+              <span>Motyw</span>
+              <ThemeSwitch />
+            </div>
           </div>
         </div>
       )}

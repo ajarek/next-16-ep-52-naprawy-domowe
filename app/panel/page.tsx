@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { BrandMark } from "@/components/brand-mark";
 import ClientDashboard from "@/components/panel/client-dashboard";
+import ThemeSwitch from "@/components/theme/theme-switch";
 
 export const metadata: Metadata = {
   title: "Strefa Klienta — Punkt Napraw Kołobrzeg",
@@ -23,10 +24,17 @@ export default function PanelPage() {
               <small>DOMOWI FACHOWCY · KOŁOBRZEG</small>
             </span>
           </Link>
-          <Link href="/" className="text-link auth-back-link">
-            <ArrowLeft size={16} aria-hidden="true" />
-            Strona główna
-          </Link>
+          <div className="nav-actions">
+            <ThemeSwitch />
+            <Link
+              href="/"
+              className="text-link auth-back-link"
+              aria-label="Wróć na stronę główną"
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              <span className="auth-back-label">Strona główna</span>
+            </Link>
+          </div>
         </nav>
       </header>
 
