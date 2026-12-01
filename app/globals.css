@@ -2108,6 +2108,19 @@ h1 span {
   font-size: 13px;
   font-weight: 650;
 }
+.admin-error-message {
+  margin: 10px 0 0;
+  color: var(--danger-text);
+  font-size: 13px;
+  font-weight: 600;
+}
+.admin-editor select {
+  cursor: pointer;
+}
+.admin-editor select option {
+  background: var(--surface);
+  color: var(--ink);
+}
 .panel-sidebar {
   display: flex;
   flex-direction: column;

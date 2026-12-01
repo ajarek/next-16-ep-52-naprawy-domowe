@@ -64,26 +64,49 @@ function formatDate(date: Date | null): string {
   }).format(date);
 }
 
+function mapAdminUpdateError(error: unknown): string {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "permission-denied"
+  ) {
+    return "Brak uprawnień do zmiany statusu w Firestore. Wyloguj się i zaloguj ponownie lub sprawdź reguły dostępu.";
+  }
+  return "Nie udało się zapisać zmian. Spróbuj ponownie.";
+}
+
 function AdminRequestEditor({ item }: { item: RepairRequest }) {
-  const [status, setStatus] = useState<RepairStatus>(item.status);
-  const [estimatedPrice, setEstimatedPrice] = useState(
-    item.estimatedPrice ?? "",
+  const [statusInput, setStatusInput] = useState<RepairStatus | null>(null);
+  const [estimatedPriceInput, setEstimatedPriceInput] = useState<string | null>(
+    null,
   );
-  const [adminNote, setAdminNote] = useState(item.adminNote ?? "");
+  const [adminNoteInput, setAdminNoteInput] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  const status = statusInput ?? item.status;
+  const estimatedPrice = estimatedPriceInput ?? item.estimatedPrice ?? "";
+  const adminNote = adminNoteInput ?? item.adminNote ?? "";
 
   async function handleSave(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSaving(true);
     setSaved(false);
+    setError("");
     try {
       await updateRepairRequestByAdmin(item.id, {
         status,
         estimatedPrice,
         adminNote,
       });
+      setStatusInput(null);
+      setEstimatedPriceInput(null);
+      setAdminNoteInput(null);
       setSaved(true);
+    } catch (err) {
+      setError(mapAdminUpdateError(err));
     } finally {
       setSaving(false);
     }
@@ -97,7 +120,11 @@ function AdminRequestEditor({ item }: { item: RepairRequest }) {
           <select
             id={`status-${item.id}`}
             value={status}
-            onChange={(e) => setStatus(e.target.value as RepairStatus)}
+            onChange={(e) => {
+              setStatusInput(e.target.value as RepairStatus);
+              setSaved(false);
+              setError("");
+            }}
           >
             {(Object.keys(REPAIR_STATUS_META) as RepairStatus[]).map((key) => (
               <option key={key} value={key}>
@@ -113,7 +140,11 @@ function AdminRequestEditor({ item }: { item: RepairRequest }) {
             type="text"
             placeholder="np. 140–180 zł"
             value={estimatedPrice}
-            onChange={(e) => setEstimatedPrice(e.target.value)}
+            onChange={(e) => {
+              setEstimatedPriceInput(e.target.value);
+              setSaved(false);
+              setError("");
+            }}
           />
         </div>
       </div>
@@ -124,7 +155,11 @@ function AdminRequestEditor({ item }: { item: RepairRequest }) {
         type="text"
         placeholder="np. Możemy przyjechać w czwartek o 10:00"
         value={adminNote}
-        onChange={(e) => setAdminNote(e.target.value)}
+        onChange={(e) => {
+          setAdminNoteInput(e.target.value);
+          setSaved(false);
+          setError("");
+        }}
       />
 
       <div className="admin-editor-actions">
@@ -137,6 +172,11 @@ function AdminRequestEditor({ item }: { item: RepairRequest }) {
         </button>
         {saved && <span className="admin-saved-badge">Zapisano w Firestore</span>}
       </div>
+      {error && (
+        <p className="admin-error-message" role="alert">
+          {error}
+        </p>
+      )}
     </form>
   );
 }
@@ -148,6 +188,7 @@ export default function ClientDashboard() {
   const [activeTab, setActiveTab] = useState<"client" | "admin">("client");
   const [requests, setRequests] = useState<RepairRequest[]>([]);
   const [allRequests, setAllRequests] = useState<RepairRequest[]>([]);
+  const [adminLoadError, setAdminLoadError] = useState("");
   const [loadedForUid, setLoadedForUid] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<"wszystkie" | RepairStatus>(
     "wszystkie",
@@ -201,9 +242,17 @@ export default function ClientDashboard() {
 
   useEffect(() => {
     if (!isAdmin) return;
-    const unsubAll = subscribeToAllRepairRequests((items) => {
-      setAllRequests(items);
-    });
+    const unsubAll = subscribeToAllRepairRequests(
+      (items) => {
+        setAllRequests(items);
+        setAdminLoadError("");
+      },
+      () => {
+        setAdminLoadError(
+          "Nie udało się pobrać wszystkich zgłoszeń z Firestore.",
+        );
+      },
+    );
     return () => unsubAll();
   }, [isAdmin]);
 
@@ -383,6 +432,12 @@ export default function ClientDashboard() {
             </select>
           </div>
 
+          {activeTab === "admin" && isAdmin && adminLoadError && (
+            <p className="admin-error-message" role="alert">
+              {adminLoadError}
+            </p>
+          )}
+
           {requestsLoading ? (
             <div className="panel-empty">Pobieranie zgłoszeń z Firestore…</div>
           ) : activeList.length === 0 ? (
@@ -400,7 +455,8 @@ export default function ClientDashboard() {
           ) : (
             <div className="request-list">
               {activeList.map((item) => {
-                const statusMeta = REPAIR_STATUS_META[item.status];
+                const statusMeta =
+                  REPAIR_STATUS_META[item.status] ?? REPAIR_STATUS_META.nowe;
                 const stepIndex = PROGRESS_STEPS.indexOf(
                   item.status === "w_trakcie" ? "umowione" : item.status,
                 );
