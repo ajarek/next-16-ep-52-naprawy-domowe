@@ -5,9 +5,9 @@
   --paper: #f7f5ef;
   --ink: #26382f;
   --pine: #344c42;
-  --muted: #778078;
+  --muted: #5a635b;
   --line: #dfdfd5;
-  --terra: #bd7655;
+  --terra: #944f31;
   --sage: #abb8a5;
 
   --surface: #faf9f5;
@@ -22,10 +22,10 @@
   --button-solid: #344c42;
   --button-solid-hover: #24372f;
   --text-strong-muted: #435046;
-  --text-muted: #6b726a;
-  --text-soft: #82867d;
-  --text-faint: #96988e;
-  --text-placeholder: #aaa99f;
+  --text-muted: #596058;
+  --text-soft: #595e55;
+  --text-faint: #5c5f56;
+  --text-placeholder: #6a6b62;
   --success-soft: #edf4ee;
   --success-line: #b8ccb9;
   --success-text: #275338;
@@ -126,7 +126,7 @@ select {
   box-shadow: 0 0 0 3px #a8c38f27;
 }
 .topline-sep {
-  color: #9ba89c;
+  color: #b4c0b5;
   margin-inline: 4px;
 }
 /* ── nav ──────────────────────────────────────── */
@@ -202,6 +202,9 @@ select {
   background: var(--button-solid);
   color: white;
   border-color: var(--pine);
+}
+.nav-cta:hover span {
+  color: #f4cab0;
 }
 /* ── hero ─────────────────────────────────────── */
 .hero {
@@ -293,7 +296,7 @@ h1 span {
 }
 .button span {
   font-size: 18px;
-  color: #e2a884;
+  color: #f4cab0;
 }
 .text-link {
   font-size: 16px;
@@ -603,7 +606,7 @@ h1 span {
 }
 .process h2 em,
 .contact h2 em {
-  color: #dfa17b;
+  color: #e6ae8b;
 }
 .process-intro > p,
 .contact-copy > p {
@@ -635,7 +638,7 @@ h1 span {
   border-top: 1px solid #f7f5ef2b;
 }
 .step-number {
-  color: #d99571;
+  color: #ebb492;
   font-family: Georgia, serif;
   font-size: 20px;
   font-style: italic;
@@ -653,7 +656,7 @@ h1 span {
   line-height: 1.8;
 }
 .step-arrow {
-  color: #d99571;
+  color: #ebb492;
   font-size: 18px;
 }
 /* process-wave – decorative background text */
@@ -677,7 +680,7 @@ h1 span {
   padding: 0 8px 6px 0;
 }
 .stars {
-  color: #c7835f;
+  color: var(--terra);
   font-size: 16px;
   letter-spacing: 0.13em;
 }
@@ -761,7 +764,7 @@ h1 span {
   margin-left: auto;
   border-radius: 50%;
   background: #e8ede5;
-  color: #687d67;
+  color: #425741;
   font-size: 12px;
 }
 /* ── contact ──────────────────────────────────── */
@@ -827,7 +830,7 @@ h1 span {
 .contact-visual-body > span {
   display: block;
   margin-bottom: 12px;
-  color: #d99c77;
+  color: #e8b08e;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.15em;
@@ -890,7 +893,7 @@ h1 span {
 /* contact-hours label – decorative uppercase tag */
 .contact-hours span {
   margin-bottom: 4px;
-  color: #d99c77;
+  color: #e8b08e;
   font-size: 11px;
   letter-spacing: 0.16em;
   text-transform: uppercase;
@@ -1990,7 +1993,7 @@ h1 span {
 }
 .status-cancelled {
   background: #ecebe4;
-  color: #787a72;
+  color: #555750;
 }
 .request-issue {
   margin: 14px 0 12px;
